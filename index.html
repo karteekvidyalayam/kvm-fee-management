@@ -9,6 +9,7 @@ input,select,button{width:100%;padding:13px;margin:6px 0;border:1px solid #3a3f4
 button{background:linear-gradient(135deg,#123c8c,#2563eb);color:#fff;border:0;font-weight:bold}
 .green{background:linear-gradient(135deg,#0f7a3d,#22c55e)}.red{background:linear-gradient(135deg,#b91c1c,#ef4444)}.gray{background:#3a3f47}
 .orange{background:linear-gradient(135deg,#d97706,#f59e0b)}
+.backBtn{width:auto;padding:9px 16px;margin:12px 12px 0;background:#3a3f47;border-radius:20px;font-size:14px}
 .student{border:1px solid #3a3f47;border-radius:16px;padding:12px;margin:10px 0;background:#1c1f24;line-height:1.6}
 .hide{display:none}#msg{color:#fca5a5;font-weight:bold}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px}
@@ -83,6 +84,7 @@ h3{margin:4px 0 12px}
 </div>
 
 <div id="allTab" class="hide">
+<button class="backBtn" onclick="showTab('home')">⬅️ Back</button>
 <div class="card" id="classCard"><h3>🏫 All Classes</h3>
 <div class="classGrid" id="classGrid"></div>
 <input id="search" placeholder="🔍 Search student / parent / village" oninput="render()">
@@ -96,6 +98,7 @@ h3{margin:4px 0 12px}
 </div>
 
 <div id="feeTab" class="hide">
+<button class="backBtn" onclick="showTab('home')">⬅️ Back</button>
 <div class="card"><h3>➕ Add Fee</h3>
 <p><b>1. Select Class</b></p>
 <select id="feeClass" onchange="fillFeeStudents()"></select>
@@ -120,6 +123,7 @@ h3{margin:4px 0 12px}
 </div>
 
 <div id="studentTab" class="hide">
+<button class="backBtn" onclick="showTab('home')">⬅️ Back</button>
 <div class="card"><h3>👨‍🎓 Add / Edit Student</h3>
 <input id="sName" placeholder="Student Name">
 <input id="sParent" placeholder="Parent Name">
