@@ -32,7 +32,7 @@ h3{margin:4px 0 12px}
 #printBox{display:none}
 @media print{
  body{background:#fff}
- header,.scrollBtns,#loginBox,#homeTab,#feeTab,#studentTab,#classCard,#logoutCard,button{display:none!important}
+ header,.scrollBtns,#loginBox,#homeTab,#feeTab,#studentTab,#classCard,button{display:none!important}
  .card{box-shadow:none;margin:0;padding:8px;border-radius:0}
  .student{break-inside:avoid;background:#fff;border:1px solid #999}
  body.singlePrint #studentsCard{display:none!important}
@@ -60,9 +60,9 @@ h3{margin:4px 0 12px}
 <div class="iconCard c4"><div class="icon">⏳</div><div class="label">Balance Fee</div><div class="amount" id="tBal">0</div></div>
 </div>
 <div class="card">
+<button class="menuBtn purple" id="addStudentBtn" onclick="showTab('student')">👨‍🎓 Add Student</button>
 <button class="menuBtn" onclick="showTab('all')">🏫 All Classes</button>
 <button class="menuBtn green" onclick="showTab('fee')">➕ Add Fee</button>
-<button class="menuBtn purple" id="addStudentBtn" onclick="showTab('student')">👨‍🎓 Add Student</button>
 <button class="menuBtn red" onclick="auth.signOut()">🚪 Logout</button>
 </div>
 </div>
