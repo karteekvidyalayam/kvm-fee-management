@@ -2,43 +2,49 @@
 <html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KVM Fee Management</title>
 <style>
-body{font-family:Arial;margin:0;background:#eef2ff;color:#172554}
-header{background:linear-gradient(135deg,#0b2a6b,#2563eb);color:#fff;padding:20px 16px;text-align:center;border-radius:0 0 24px 24px}
-.card{background:#fff;margin:12px;padding:16px;border-radius:18px;box-shadow:0 4px 14px #dbe3ff}
-input,select,button{width:100%;padding:13px;margin:6px 0;border:1px solid #dbe3ff;border-radius:14px;box-sizing:border-box;font-size:15px}
+body{font-family:Arial;margin:0;background:#1c1f24;color:#fff;padding-bottom:84px}
+header{background:#24272e;color:#fff;padding:18px 16px;text-align:center;border-bottom:1px solid #3a3f47}
+.card{background:#2b2f36;margin:12px;padding:16px;border-radius:20px;box-shadow:0 6px 16px #0007}
+input,select,button{width:100%;padding:13px;margin:6px 0;border:1px solid #3a3f47;border-radius:14px;box-sizing:border-box;font-size:15px;background:#1c1f24;color:#fff}
 button{background:linear-gradient(135deg,#123c8c,#2563eb);color:#fff;border:0;font-weight:bold}
-.green{background:linear-gradient(135deg,#0f7a3d,#22c55e)}.red{background:linear-gradient(135deg,#b91c1c,#ef4444)}.gray{background:linear-gradient(135deg,#475569,#94a3b8)}
-.orange{background:linear-gradient(135deg,#d97706,#f59e0b)}.purple{background:linear-gradient(135deg,#7c3aed,#a855f7)}
-.student{border:1px solid #e5eaff;border-radius:14px;padding:12px;margin:10px 0;background:#f8faff}
-.hide{display:none}#msg{color:red;font-weight:bold}
+.green{background:linear-gradient(135deg,#0f7a3d,#22c55e)}.red{background:linear-gradient(135deg,#b91c1c,#ef4444)}.gray{background:#3a3f47}
+.orange{background:linear-gradient(135deg,#d97706,#f59e0b)}
+.student{border:1px solid #3a3f47;border-radius:16px;padding:12px;margin:10px 0;background:#1c1f24;line-height:1.6}
+.hide{display:none}#msg{color:#fca5a5;font-weight:bold}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px}
 .iconCard{border-radius:16px;padding:10px 2px;text-align:center;color:#fff;aspect-ratio:1}
 .c1{background:linear-gradient(135deg,#7c3aed,#a855f7)}.c2{background:linear-gradient(135deg,#0b2a6b,#2563eb)}
 .c3{background:linear-gradient(135deg,#0f7a3d,#22c55e)}.c4{background:linear-gradient(135deg,#d97706,#f59e0b)}
 .icon{font-size:22px}.label{font-size:10px;margin-top:4px}.amount{font-size:15px;font-weight:bold;margin-top:3px}
-#role{display:inline-block;background:#ffffff33;padding:4px 14px;border-radius:20px;font-size:13px;margin-top:8px}
-.menuGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.menuBtn{aspect-ratio:1;padding:6px 2px;font-size:12px;border-radius:16px;margin:0}
-.menuBtn .mi{display:block;font-size:24px;margin-bottom:6px}
-.logoutBtn{padding:10px;font-size:15px;margin-top:10px}
+#role{display:inline-block;background:#3a3f47;padding:4px 14px;border-radius:20px;font-size:13px;margin-top:8px}
+.menuCard{background:#2b2f36;margin:12px;padding:16px;border-radius:20px;box-shadow:0 6px 16px #0007}
+.menuGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.menuBtn{background:#1c1f24;color:#fff;border-radius:20px;padding:14px 2px 10px;margin:0;font-size:12px;box-shadow:0 6px 14px #0008}
+.menuBtn .mi{display:flex;align-items:center;justify-content:center;width:54px;height:54px;margin:0 auto 8px;border-radius:50%;font-size:28px}
+.m1{background:#ede9fe}.m2{background:#dbeafe}.m3{background:#dcfce7}.m4{background:#fef3c7}.m5{background:#ffe4e6}.m6{background:#cffafe}
+.logoutBtn{padding:10px;font-size:15px;margin-top:14px}
 .classGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.classBtn{background:#f1f5ff;color:#123c8c;border:2px solid #dbe3ff;border-radius:16px;padding:12px 2px;margin:0;font-size:13px}
+.classBtn{background:#1c1f24;color:#fff;border:1px solid #3a3f47;border-radius:16px;padding:12px 2px;margin:0;font-size:13px}
 .classBtn .ci{display:block;font-size:24px;margin-bottom:5px}
 .classBtn.active{background:linear-gradient(135deg,#123c8c,#2563eb);color:#fff}
 .modeGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.modeBtn{background:#f1f5ff;color:#123c8c;border:2px solid #dbe3ff;font-size:13px;padding:12px 2px}
+.modeBtn{background:#1c1f24;color:#fff;border:1px solid #3a3f47;font-size:13px;padding:12px 2px}
 .modeBtn.active{background:linear-gradient(135deg,#0f7a3d,#22c55e);color:#fff}
 .amountGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
 .amountBox{border-radius:14px;padding:12px 2px;text-align:center;color:#fff}
 .amountBox .al{font-size:11px}.amountBox .av{font-size:17px;font-weight:bold;margin-top:4px}
-.pay{border-left:5px solid #22c55e;background:#f0fdf4;border-radius:10px;padding:10px;margin:8px 0}
+.pay{border-left:5px solid #22c55e;background:#14301f;border-radius:10px;padding:10px;margin:8px 0}
 h3{margin:4px 0 12px}
+.bottomNav{position:fixed;left:0;right:0;bottom:0;background:#24272e;border-top:1px solid #3a3f47;display:grid;grid-template-columns:repeat(4,1fr);z-index:999;padding:6px 4px}
+.bottomNav button{background:none;margin:0;padding:4px 2px;font-size:11px;border-radius:12px}
+.bottomNav .bi{display:block;font-size:22px;margin-bottom:2px}
 #printBox{display:none}
 @media print{
- body{background:#fff}
- header,#loginBox,#homeTab,#feeTab,#studentTab,#classCard,button{display:none!important}
- .card{box-shadow:none;margin:0;padding:8px;border-radius:0}
- .student{break-inside:avoid;background:#fff;border:1px solid #999}
+ body{background:#fff;color:#000;padding:0}
+ header,#loginBox,#homeTab,#feeTab,#studentTab,#classCard,button,.bottomNav{display:none!important}
+ .card{box-shadow:none;margin:0;padding:8px;border-radius:0;background:#fff}
+ .student{break-inside:avoid;background:#fff;color:#000;border:1px solid #999}
+ .pay{background:#fff}
  body.singlePrint #studentsCard{display:none!important}
  body.singlePrint #printBox{display:block!important}
 }
@@ -63,18 +69,20 @@ h3{margin:4px 0 12px}
 <div class="iconCard c3"><div class="icon">✅</div><div class="label">Paid Fee</div><div class="amount" id="tPaid">0</div></div>
 <div class="iconCard c4"><div class="icon">⏳</div><div class="label">Balance Fee</div><div class="amount" id="tBal">0</div></div>
 </div>
-<div class="card">
+<div class="menuCard">
 <div class="menuGrid">
-<button class="menuBtn purple" id="addStudentBtn" onclick="showTab('student')"><span class="mi">👨‍🎓</span>Add Student</button>
-<button class="menuBtn" onclick="showTab('all')"><span class="mi">🏫</span>All Classes</button>
-<button class="menuBtn green" onclick="showTab('fee')"><span class="mi">➕</span>Add Fee</button>
+<button class="menuBtn" id="addStudentBtn" onclick="showTab('student')"><span class="mi m1">👨‍🎓</span>Add Student</button>
+<button class="menuBtn" onclick="showTab('all')"><span class="mi m2">🏫</span>All Classes</button>
+<button class="menuBtn" onclick="showTab('fee')"><span class="mi m3">💰</span>Add Fee</button>
+<button class="menuBtn" onclick="showTab('all')"><span class="mi m4">🧾</span>Fee Report</button>
+<button class="menuBtn" onclick="showTab('all')"><span class="mi m5">🖨️</span>Print / PDF</button>
+<button class="menuBtn" onclick="goSearch()"><span class="mi m6">🔍</span>Search Student</button>
 </div>
 <button class="logoutBtn red" onclick="auth.signOut()">🚪 Logout</button>
 </div>
 </div>
 
 <div id="allTab" class="hide">
-<div class="card"><button class="gray" onclick="showTab('home')">⬅️ Back to Dashboard</button></div>
 <div class="card" id="classCard"><h3>🏫 All Classes</h3>
 <div class="classGrid" id="classGrid"></div>
 <input id="search" placeholder="🔍 Search student / parent / village" oninput="render()">
@@ -88,7 +96,6 @@ h3{margin:4px 0 12px}
 </div>
 
 <div id="feeTab" class="hide">
-<div class="card"><button class="gray" onclick="showTab('home')">⬅️ Back to Dashboard</button></div>
 <div class="card"><h3>➕ Add Fee</h3>
 <p><b>1. Select Class</b></p>
 <select id="feeClass" onchange="fillFeeStudents()"></select>
@@ -113,18 +120,24 @@ h3{margin:4px 0 12px}
 </div>
 
 <div id="studentTab" class="hide">
-<div class="card"><button class="gray" onclick="showTab('home')">⬅️ Back to Dashboard</button></div>
 <div class="card"><h3>👨‍🎓 Add / Edit Student</h3>
 <input id="sName" placeholder="Student Name">
 <input id="sParent" placeholder="Parent Name">
+<input id="sPhone" placeholder="Parent Phone">
 <input id="sVillage" placeholder="Village">
 <select id="sClass"></select>
 <input id="sFee" type="number" placeholder="Total Fee">
 <input id="sPaid" type="number" placeholder="Paid Fee">
-<input id="sPhone" placeholder="Parent Phone">
 <button class="green" onclick="saveStudent()">💾 Save Student</button>
 <button class="gray" onclick="seedDummy()">Add Dummy Students</button>
 </div>
+</div>
+
+<div class="bottomNav">
+<button onclick="showTab('home')"><span class="bi">🏠</span>Home</button>
+<button onclick="showTab('all')"><span class="bi">🏫</span>Classes</button>
+<button onclick="showTab('fee')"><span class="bi">💰</span>Add Fee</button>
+<button onclick="showTab('student')"><span class="bi">👨‍🎓</span>Student</button>
 </div>
 
 </div>
@@ -151,6 +164,7 @@ function showTab(t){
  el('studentTab').className=t==='student'?'':'hide';
  window.scrollTo(0,0);
 }
+function goSearch(){showTab('all');setTimeout(function(){el('search').focus()},300)}
 function drawClasses(){
  var h='<button class="classBtn'+(selectedClass===""?' active':'')+'" onclick="pickClass(\'\')"><span class="ci">🏫</span>All Classes</button>';
  for(var i=0;i<CLASSES.length;i++){h+='<button class="classBtn'+(selectedClass===CLASSES[i]?' active':'')+'" onclick="pickClass(\''+CLASSES[i]+'\')"><span class="ci">'+ICONS[i]+'</span>'+CLASSES[i]+'</button>'}
@@ -165,7 +179,7 @@ function pickMode(m){
  el('modeNet').className='modeBtn'+(m==='NetBanking'?' active':'');
 }
 function studentInfo(s){
- return '<b>👨‍🎓 '+s.name+'</b> ('+s.className+')<br>👨 Parent: '+(s.parentName||'-')+'<br>🏠 Village: '+(s.village||'-')+'<br>💰 Total Fee: ₹'+s.totalFee+'<br>✅ Paid: ₹'+s.paid+'<br><b>⏳ Balance: ₹'+(s.totalFee-s.paid)+'</b><br>📞 Phone: '+(s.phone||'-');
+ return '<b>👨‍🎓 '+s.name+'</b> ('+s.className+')<br>👨 Parent: '+(s.parentName||'-')+'<br>📞 Phone: '+(s.phone||'-')+'<br>🏠 Village: '+(s.village||'-')+'<br>💰 Total Fee: ₹'+s.totalFee+'<br>✅ Paid: ₹'+s.paid+'<br><b>⏳ Balance: ₹'+(s.totalFee-s.paid)+'</b>';
 }
 function printList(){document.body.className='';window.print()}
 function printStudent(id){
@@ -238,19 +252,19 @@ function savePayment(){
  .then(function(){el('payAmount').value='';alert('Payment saved successfully');showFeeDetails()}).catch(function(e){alert(e.message)});
 }
 function saveStudent(){
- var data={name:el('sName').value,parentName:el('sParent').value,village:el('sVillage').value,className:el('sClass').value,totalFee:Number(el('sFee').value)||0,paid:Number(el('sPaid').value)||0,phone:el('sPhone').value};
+ var data={name:el('sName').value,parentName:el('sParent').value,phone:el('sPhone').value,village:el('sVillage').value,className:el('sClass').value,totalFee:Number(el('sFee').value)||0,paid:Number(el('sPaid').value)||0};
  if(!data.name){alert('Enter student name');return}
  var p=editId?db.collection('students').doc(editId).update(data):db.collection('students').add(data);
- p.then(function(){editId=null;el('sName').value='';el('sParent').value='';el('sVillage').value='';el('sFee').value='';el('sPaid').value='';el('sPhone').value='';alert('Saved successfully');showTab('home')}).catch(function(e){alert(e.message)});
+ p.then(function(){editId=null;el('sName').value='';el('sParent').value='';el('sPhone').value='';el('sVillage').value='';el('sFee').value='';el('sPaid').value='';alert('Saved successfully');showTab('home')}).catch(function(e){alert(e.message)});
 }
-function editStudent(id){for(var i=0;i<students.length;i++){if(students[i].id===id){var s=students[i];editId=id;el('sName').value=s.name;el('sParent').value=s.parentName||'';el('sVillage').value=s.village||'';el('sClass').value=s.className;el('sFee').value=s.totalFee;el('sPaid').value=s.paid;el('sPhone').value=s.phone||'';showTab('student')}}}
+function editStudent(id){for(var i=0;i<students.length;i++){if(students[i].id===id){var s=students[i];editId=id;el('sName').value=s.name;el('sParent').value=s.parentName||'';el('sPhone').value=s.phone||'';el('sVillage').value=s.village||'';el('sClass').value=s.className;el('sFee').value=s.totalFee;el('sPaid').value=s.paid;showTab('student')}}}
 function delStudent(id){if(confirm('Delete this student?'))db.collection('students').doc(id).delete()}
 function seedDummy(){
  if(students.length){alert('Students already exist');return}
  var chain=Promise.resolve();
  CLASSES.forEach(function(c,i){var fee=10000+i*1000;
-  chain=chain.then(function(){return db.collection('students').add({name:'Dummy Student '+(i*2+1),parentName:'Dummy Parent',village:'Dummy Village',className:c,totalFee:fee,paid:fee/2,phone:'9999999999'})});
-  chain=chain.then(function(){return db.collection('students').add({name:'Dummy Student '+(i*2+2),parentName:'Dummy Parent',village:'Dummy Village',className:c,totalFee:fee,paid:0,phone:'8888888888'})});
+  chain=chain.then(function(){return db.collection('students').add({name:'Dummy Student '+(i*2+1),parentName:'Dummy Parent',phone:'9999999999',village:'Dummy Village',className:c,totalFee:fee,paid:fee/2})});
+  chain=chain.then(function(){return db.collection('students').add({name:'Dummy Student '+(i*2+2),parentName:'Dummy Parent',phone:'8888888888',village:'Dummy Village',className:c,totalFee:fee,paid:0})});
  });
  chain.then(function(){alert('Dummy students added');showTab('home')}).catch(function(e){alert(e.message)});
 }
