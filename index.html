@@ -3,24 +3,43 @@
 <title>KVM Fee Management</title>
 <style>
 body{font-family:Arial;margin:0;background:#eef2ff;color:#172554}
-header{background:linear-gradient(135deg,#0b2a6b,#2563eb);color:#fff;padding:20px 16px;text-align:center;border-radius:0 0 24px 24px;box-shadow:0 6px 18px #b9c6f5}
+header{background:linear-gradient(135deg,#0b2a6b,#2563eb);color:#fff;padding:20px 16px;text-align:center;border-radius:0 0 24px 24px}
 .card{background:#fff;margin:12px;padding:16px;border-radius:18px;box-shadow:0 4px 14px #dbe3ff}
 input,select,button{width:100%;padding:13px;margin:6px 0;border:1px solid #dbe3ff;border-radius:14px;box-sizing:border-box;font-size:15px}
-button{background:linear-gradient(135deg,#123c8c,#2563eb);color:#fff;border:0;font-weight:bold;box-shadow:0 4px 10px #b9c6f5}
+button{background:linear-gradient(135deg,#123c8c,#2563eb);color:#fff;border:0;font-weight:bold}
 .green{background:linear-gradient(135deg,#0f7a3d,#22c55e)}.red{background:linear-gradient(135deg,#b91c1c,#ef4444)}.gray{background:linear-gradient(135deg,#475569,#94a3b8)}
+.orange{background:linear-gradient(135deg,#d97706,#f59e0b)}
 .student{border:1px solid #e5eaff;border-radius:14px;padding:12px;margin:10px 0;background:#f8faff}
 .hide{display:none}#msg{color:red;font-weight:bold}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 12px}
-.iconCard{border-radius:20px;padding:18px 10px;text-align:center;color:#fff;box-shadow:0 8px 18px #c7d2fe}
+.iconCard{border-radius:20px;padding:18px 10px;text-align:center;color:#fff}
 .c1{background:linear-gradient(135deg,#7c3aed,#a855f7)}.c2{background:linear-gradient(135deg,#0b2a6b,#2563eb)}
 .c3{background:linear-gradient(135deg,#0f7a3d,#22c55e)}.c4{background:linear-gradient(135deg,#d97706,#f59e0b)}
-.icon{font-size:36px}.label{font-size:13px;margin-top:6px;opacity:.95}.amount{font-size:22px;font-weight:bold;margin-top:4px}
+.icon{font-size:36px}.label{font-size:13px;margin-top:6px}.amount{font-size:22px;font-weight:bold;margin-top:4px}
 #role{display:inline-block;background:#ffffff33;padding:4px 14px;border-radius:20px;font-size:13px;margin-top:8px}
+.tabs{display:flex;gap:10px;margin:12px}
+.tabBtn{flex:1;background:#fff;color:#123c8c;border:2px solid #dbe3ff;font-size:16px}
+.tabBtn.active{background:linear-gradient(135deg,#123c8c,#2563eb);color:#fff}
 .classGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.classBtn{background:#f1f5ff;color:#123c8c;border:2px solid #dbe3ff;border-radius:16px;padding:12px 2px;margin:0;box-shadow:none;font-size:13px}
+.classBtn{background:#f1f5ff;color:#123c8c;border:2px solid #dbe3ff;border-radius:16px;padding:12px 2px;margin:0;font-size:13px}
 .classBtn .ci{display:block;font-size:24px;margin-bottom:5px}
-.classBtn.active{background:linear-gradient(135deg,#123c8c,#2563eb);color:#fff;border-color:#2563eb}
+.classBtn.active{background:linear-gradient(135deg,#123c8c,#2563eb);color:#fff}
+.modeGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.modeBtn{background:#f1f5ff;color:#123c8c;border:2px solid #dbe3ff;font-size:13px;padding:12px 2px}
+.modeBtn.active{background:linear-gradient(135deg,#0f7a3d,#22c55e);color:#fff}
+.pay{border-left:5px solid #22c55e;background:#f0fdf4;border-radius:10px;padding:10px;margin:8px 0}
 h3{margin:4px 0 12px}
+.scrollBtns{position:fixed;right:14px;bottom:18px;z-index:999}
+.scrollBtns button{width:52px;height:52px;border-radius:50%;font-size:22px;padding:0;margin:6px 0;box-shadow:0 6px 16px #94a3b8}
+#printBox{display:none}
+@media print{
+ body{background:#fff}
+ header,.grid,.tabs,.scrollBtns,#loginBox,#feeTab,#adminBox,#classCard,#logoutCard,button{display:none!important}
+ .card{box-shadow:none;margin:0;padding:8px;border-radius:0}
+ .student{break-inside:avoid;background:#fff;border:1px solid #999}
+ body.singlePrint #studentsCard{display:none!important}
+ body.singlePrint #printBox{display:block!important}
+}
 </style></head><body>
 <header><b style="font-size:22px">🎓 KVM Fee Management</b><br><span id="role" class="hide"></span></header>
 
@@ -41,11 +60,22 @@ h3{margin:4px 0 12px}
 <div class="iconCard c4"><div class="icon">⏳</div><div class="label">Balance Fee</div><div class="amount" id="tBal">0</div></div>
 </div>
 
-<div class="card"><h3>🏫 Select Class</h3>
+<div class="tabs">
+<button class="tabBtn active" id="tabAll" onclick="showTab('all')">🏫 All Classes</button>
+<button class="tabBtn" id="tabFee" onclick="showTab('fee')">➕ Add Fee</button>
+</div>
+
+<div id="allTab">
+<div class="card" id="classCard"><h3>🏫 All Classes</h3>
 <div class="classGrid" id="classGrid"></div>
 <input id="search" placeholder="🔍 Search student name" oninput="render()">
 </div>
-
+<div class="card" id="printBox"></div>
+<div class="card" id="studentsCard">
+<h3 id="studentsTitle">👨‍🎓 Students</h3>
+<button class="orange" onclick="printList()">🖨️ Print / Save PDF</button>
+<div id="list"></div>
+</div>
 <div class="card hide" id="adminBox"><h3>➕ Add / Edit Student</h3>
 <input id="sName" placeholder="Student Name">
 <select id="sClass"></select>
@@ -55,9 +85,33 @@ h3{margin:4px 0 12px}
 <button class="green" onclick="saveStudent()">💾 Save Student</button>
 <button class="gray" onclick="seedDummy()">Add Dummy Students</button>
 </div>
+</div>
 
-<div class="card"><h3>👨‍🎓 Students</h3><div id="list"></div></div>
-<div class="card"><button class="red" onclick="auth.signOut()">🚪 Logout</button></div>
+<div id="feeTab" class="hide">
+<div class="card"><h3>➕ Add Fee</h3>
+<p><b>1. Select Class</b></p>
+<select id="feeClass" onchange="fillFeeStudents()"></select>
+<p><b>2. Select Student</b></p>
+<select id="feeStudent" onchange="showFeeDetails()"></select>
+<div id="feeDetails"></div>
+<p><b>3. Payment Details</b></p>
+<input id="payAmount" type="number" placeholder="Amount Paid ₹">
+<input id="payDate" type="date">
+<div class="modeGrid">
+<button class="modeBtn active" id="modeCash" onclick="pickMode('Cash')">💵<br>Cash</button>
+<button class="modeBtn" id="modeQR" onclick="pickMode('QR / PhonePe')">📱<br>QR PhonePe</button>
+<button class="modeBtn" id="modeNet" onclick="pickMode('NetBanking')">🏦<br>NetBanking</button>
+</div>
+<button class="green" onclick="savePayment()">✅ Save Payment</button>
+</div>
+</div>
+
+<div class="card" id="logoutCard"><button class="red" onclick="auth.signOut()">🚪 Logout</button></div>
+</div>
+
+<div class="scrollBtns">
+<button onclick="window.scrollBy({top:-700,behavior:'smooth'})">⬆️</button><br>
+<button onclick="window.scrollBy({top:700,behavior:'smooth'})">⬇️</button>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -70,19 +124,39 @@ var auth=firebase.auth();var db=firebase.firestore();
 var ADMIN="venu.khammamclouds@gmail.com";
 var CLASSES=["Nursery","LKG","UKG","1st","2nd","3rd","4th","5th","6th","7th","8th","9th","10th"];
 var ICONS=["🧸","🎨","✏️","📘","📗","📙","📕","📚","🧮","🔬","🌍","🏆","🎓"];
-var students=[];var editId=null;var isAdmin=false;var selectedClass="";
+var students=[];var payments=[];var editId=null;var isAdmin=false;var selectedClass="";var payMode="Cash";
 function el(id){return document.getElementById(id)}
 var sc='';for(var i=0;i<CLASSES.length;i++){sc+='<option>'+CLASSES[i]+'</option>'}
-el('sClass').innerHTML=sc;
+el('sClass').innerHTML=sc;el('feeClass').innerHTML='<option value="">Select Class</option>'+sc;
+el('payDate').value=new Date().toISOString().slice(0,10);
+function showTab(t){
+ el('allTab').className=t==='all'?'':'hide';
+ el('feeTab').className=t==='fee'?'':'hide';
+ el('tabAll').className='tabBtn'+(t==='all'?' active':'');
+ el('tabFee').className='tabBtn'+(t==='fee'?' active':'');
+ window.scrollTo(0,0);
+}
 function drawClasses(){
- var h='<button class="classBtn'+(selectedClass===""?' active':'')+'" onclick="pickClass(\'\')"><span class="ci">🏫</span>All</button>';
- for(var i=0;i<CLASSES.length;i++){
-  h+='<button class="classBtn'+(selectedClass===CLASSES[i]?' active':'')+'" onclick="pickClass(\''+CLASSES[i]+'\')"><span class="ci">'+ICONS[i]+'</span>'+CLASSES[i]+'</button>';
- }
+ var h='<button class="classBtn'+(selectedClass===""?' active':'')+'" onclick="pickClass(\'\')"><span class="ci">🏫</span>All Classes</button>';
+ for(var i=0;i<CLASSES.length;i++){h+='<button class="classBtn'+(selectedClass===CLASSES[i]?' active':'')+'" onclick="pickClass(\''+CLASSES[i]+'\')"><span class="ci">'+ICONS[i]+'</span>'+CLASSES[i]+'</button>'}
  el('classGrid').innerHTML=h;
 }
 function pickClass(c){selectedClass=c;drawClasses();render()}
 drawClasses();
+function pickMode(m){
+ payMode=m;
+ el('modeCash').className='modeBtn'+(m==='Cash'?' active':'');
+ el('modeQR').className='modeBtn'+(m==='QR / PhonePe'?' active':'');
+ el('modeNet').className='modeBtn'+(m==='NetBanking'?' active':'');
+}
+function printList(){document.body.className='';window.print()}
+function printStudent(id){
+ var s=findStudent(id);if(!s)return;
+ el('printBox').innerHTML='<h2 style="text-align:center">🎓 KVM Fee Management</h2><div class="student"><b>👨‍🎓 '+s.name+'</b> ('+s.className+')<br>💰 Total Fee: ₹'+s.totalFee+'<br>✅ Paid: ₹'+s.paid+'<br><b>⏳ Balance: ₹'+(s.totalFee-s.paid)+'</b><br>📞 Phone: '+(s.phone||'-')+historyHtml(s.id)+'</div>';
+ document.body.className='singlePrint';
+ window.print();
+ setTimeout(function(){document.body.className=''},500);
+}
 function doLogin(){el('msg').innerText='Please wait...';auth.signInWithEmailAndPassword(el('email').value.trim(),el('pass').value).catch(function(e){el('msg').innerText=e.message})}
 function doSignup(){el('msg').innerText='Please wait...';auth.createUserWithEmailAndPassword(el('email').value.trim(),el('pass').value).catch(function(e){el('msg').innerText=e.message})}
 auth.onAuthStateChanged(function(u){
@@ -91,23 +165,57 @@ auth.onAuthStateChanged(function(u){
  isAdmin=(u.email===ADMIN);
  el('role').className='';el('role').innerText=isAdmin?'👑 Admin':'👀 Viewer';
  el('adminBox').className=isAdmin?'card':'card hide';
- db.collection('students').onSnapshot(function(s){students=[];s.forEach(function(d){var x=d.data();x.id=d.id;students.push(x)});render()},function(e){alert(e.message)});
+ db.collection('students').onSnapshot(function(s){students=[];s.forEach(function(d){var x=d.data();x.id=d.id;students.push(x)});render();fillFeeStudents()},function(e){alert(e.message)});
+ db.collection('payments').onSnapshot(function(s){payments=[];s.forEach(function(d){var x=d.data();x.id=d.id;payments.push(x)});render()},function(e){});
 });
+function findStudent(id){for(var i=0;i<students.length;i++){if(students[i].id===id)return students[i]}return null}
+function historyHtml(id){
+ var list=payments.filter(function(p){return p.studentId===id});
+ list.sort(function(a,b){return (b.date||'').localeCompare(a.date||'')});
+ if(!list.length)return '<p>🧾 Payment History: No payments yet</p>';
+ var h='<p><b>🧾 Payment History</b></p>';
+ for(var i=0;i<list.length;i++){var p=list[i];h+='<div class="pay"><b>₹'+p.amount+'</b> | '+p.mode+'<br>📅 Date: '+p.date+'</div>'}
+ return h;
+}
 function render(){
- var q=el('search').value.toLowerCase();var tf=0,tp=0,html='';
+ var q=el('search').value.toLowerCase();var tf=0,tp=0,html='';var count=0;
  for(var i=0;i<students.length;i++){tf+=Number(students[i].totalFee);tp+=Number(students[i].paid)}
  el('tStudents').innerText=students.length;el('tFee').innerText='₹'+tf;el('tPaid').innerText='₹'+tp;el('tBal').innerText='₹'+(tf-tp);
  for(var i=0;i<students.length;i++){
   var s=students[i];
   if(selectedClass && s.className!==selectedClass)continue;
   if(s.name.toLowerCase().indexOf(q)===-1)continue;
+  count++;
   html+='<div class="student"><b>👨‍🎓 '+s.name+'</b> ('+s.className+')<br>';
-  html+='💰 Fee: ₹'+s.totalFee+'<br>✅ Paid: ₹'+s.paid+'<br><b>⏳ Balance: ₹'+(s.totalFee-s.paid)+'</b><br>';
-  html+='📞 Phone: '+(s.phone||'-');
+  html+='💰 Total Fee: ₹'+s.totalFee+'<br>✅ Paid: ₹'+s.paid+'<br><b>⏳ Balance: ₹'+(s.totalFee-s.paid)+'</b><br>📞 Phone: '+(s.phone||'-');
+  html+=historyHtml(s.id);
+  html+='<button class="orange" onclick="printStudent(\''+s.id+'\')">🖨️ Print / Save PDF</button>';
   if(isAdmin){html+='<button onclick="editStudent(\''+s.id+'\')">✏️ Edit</button><button class="red" onclick="delStudent(\''+s.id+'\')">🗑️ Delete</button>'}
   html+='</div>';
  }
+ el('studentsTitle').innerText=selectedClass?('👨‍🎓 '+selectedClass+' Students ('+count+')'):('👨‍🎓 All Students ('+count+')');
  el('list').innerHTML=html||'No students found';
+}
+function fillFeeStudents(){
+ var c=el('feeClass').value;var h='<option value="">Select Student</option>';
+ for(var i=0;i<students.length;i++){if(students[i].className===c)h+='<option value="'+students[i].id+'">'+students[i].name+'</option>'}
+ el('feeStudent').innerHTML=h;el('feeDetails').innerHTML='';
+}
+function showFeeDetails(){
+ var s=findStudent(el('feeStudent').value);
+ if(!s){el('feeDetails').innerHTML='';return}
+ el('feeDetails').innerHTML='<div class="student"><b>👨‍🎓 '+s.name+'</b> ('+s.className+')<br>💰 Total Fee: ₹'+s.totalFee+'<br>✅ Paid: ₹'+s.paid+'<br><b>⏳ Balance: ₹'+(s.totalFee-s.paid)+'</b>'+historyHtml(s.id)+'</div>';
+}
+function savePayment(){
+ if(!isAdmin){alert('Only Admin can add fee');return}
+ var s=findStudent(el('feeStudent').value);
+ var amt=Number(el('payAmount').value)||0;
+ if(!s){alert('Select class and student');return}
+ if(amt<=0){alert('Enter amount');return}
+ var data={studentId:s.id,studentName:s.name,className:s.className,amount:amt,mode:payMode,date:el('payDate').value};
+ db.collection('payments').add(data).then(function(){
+  return db.collection('students').doc(s.id).update({paid:Number(s.paid)+amt});
+ }).then(function(){el('payAmount').value='';alert('Payment saved successfully');showFeeDetails()}).catch(function(e){alert(e.message)});
 }
 function saveStudent(){
  var data={name:el('sName').value,className:el('sClass').value,totalFee:Number(el('sFee').value)||0,paid:Number(el('sPaid').value)||0,phone:el('sPhone').value};
@@ -115,7 +223,7 @@ function saveStudent(){
  var p=editId?db.collection('students').doc(editId).update(data):db.collection('students').add(data);
  p.then(function(){editId=null;el('sName').value='';el('sFee').value='';el('sPaid').value='';el('sPhone').value='';alert('Saved successfully')}).catch(function(e){alert(e.message)});
 }
-function editStudent(id){for(var i=0;i<students.length;i++){if(students[i].id===id){var s=students[i];editId=id;el('sName').value=s.name;el('sClass').value=s.className;el('sFee').value=s.totalFee;el('sPaid').value=s.paid;el('sPhone').value=s.phone||'';window.scrollTo(0,0)}}}
+function editStudent(id){for(var i=0;i<students.length;i++){if(students[i].id===id){var s=students[i];editId=id;el('sName').value=s.name;el('sClass').value=s.className;el('sFee').value=s.totalFee;el('sPaid').value=s.paid;el('sPhone').value=s.phone||'';showTab('all');el('adminBox').scrollIntoView()}}}
 function delStudent(id){if(confirm('Delete this student?'))db.collection('students').doc(id).delete()}
 function seedDummy(){
  if(students.length){alert('Students already exist');return}
