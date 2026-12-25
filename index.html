@@ -11,13 +11,16 @@ button{background:linear-gradient(135deg,#123c8c,#2563eb);color:#fff;border:0;fo
 .orange{background:linear-gradient(135deg,#d97706,#f59e0b)}.purple{background:linear-gradient(135deg,#7c3aed,#a855f7)}
 .student{border:1px solid #e5eaff;border-radius:14px;padding:12px;margin:10px 0;background:#f8faff}
 .hide{display:none}#msg{color:red;font-weight:bold}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 12px}
-.iconCard{border-radius:20px;padding:18px 10px;text-align:center;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px}
+.iconCard{border-radius:16px;padding:10px 2px;text-align:center;color:#fff;aspect-ratio:1}
 .c1{background:linear-gradient(135deg,#7c3aed,#a855f7)}.c2{background:linear-gradient(135deg,#0b2a6b,#2563eb)}
 .c3{background:linear-gradient(135deg,#0f7a3d,#22c55e)}.c4{background:linear-gradient(135deg,#d97706,#f59e0b)}
-.icon{font-size:36px}.label{font-size:13px;margin-top:6px}.amount{font-size:22px;font-weight:bold;margin-top:4px}
+.icon{font-size:22px}.label{font-size:10px;margin-top:4px}.amount{font-size:15px;font-weight:bold;margin-top:3px}
 #role{display:inline-block;background:#ffffff33;padding:4px 14px;border-radius:20px;font-size:13px;margin-top:8px}
-.menuBtn{padding:20px;font-size:18px;border-radius:18px;margin:8px 0}
+.menuGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.menuBtn{aspect-ratio:1;padding:6px 2px;font-size:12px;border-radius:16px;margin:0}
+.menuBtn .mi{display:block;font-size:24px;margin-bottom:6px}
+.logoutBtn{padding:10px;font-size:15px;margin-top:10px}
 .classGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .classBtn{background:#f1f5ff;color:#123c8c;border:2px solid #dbe3ff;border-radius:16px;padding:12px 2px;margin:0;font-size:13px}
 .classBtn .ci{display:block;font-size:24px;margin-bottom:5px}
@@ -27,7 +30,7 @@ button{background:linear-gradient(135deg,#123c8c,#2563eb);color:#fff;border:0;fo
 .modeBtn.active{background:linear-gradient(135deg,#0f7a3d,#22c55e);color:#fff}
 .pay{border-left:5px solid #22c55e;background:#f0fdf4;border-radius:10px;padding:10px;margin:8px 0}
 h3{margin:4px 0 12px}
-.scrollBtns{position:fixed;right:14px;bottom:18px;z-index:999}
+.scrollBtns{position:fixed;right:14px;bottom:18px;z-index:999;display:none}
 .scrollBtns button{width:52px;height:52px;border-radius:50%;font-size:22px;padding:0;margin:6px 0;box-shadow:0 6px 16px #94a3b8}
 #printBox{display:none}
 @media print{
@@ -60,10 +63,12 @@ h3{margin:4px 0 12px}
 <div class="iconCard c4"><div class="icon">⏳</div><div class="label">Balance Fee</div><div class="amount" id="tBal">0</div></div>
 </div>
 <div class="card">
-<button class="menuBtn purple" id="addStudentBtn" onclick="showTab('student')">👨‍🎓 Add Student</button>
-<button class="menuBtn" onclick="showTab('all')">🏫 All Classes</button>
-<button class="menuBtn green" onclick="showTab('fee')">➕ Add Fee</button>
-<button class="menuBtn red" onclick="auth.signOut()">🚪 Logout</button>
+<div class="menuGrid">
+<button class="menuBtn purple" id="addStudentBtn" onclick="showTab('student')"><span class="mi">👨‍🎓</span>Add Student</button>
+<button class="menuBtn" onclick="showTab('all')"><span class="mi">🏫</span>All Classes</button>
+<button class="menuBtn green" onclick="showTab('fee')"><span class="mi">➕</span>Add Fee</button>
+</div>
+<button class="logoutBtn red" onclick="auth.signOut()">🚪 Logout</button>
 </div>
 </div>
 
@@ -116,7 +121,7 @@ h3{margin:4px 0 12px}
 
 </div>
 
-<div class="scrollBtns">
+<div class="scrollBtns" id="scrollBtns">
 <button onclick="window.scrollBy({top:-700,behavior:'smooth'})">⬆️</button><br>
 <button onclick="window.scrollBy({top:700,behavior:'smooth'})">⬇️</button>
 </div>
@@ -141,6 +146,7 @@ function showTab(t){
  el('allTab').className=t==='all'?'':'hide';
  el('feeTab').className=t==='fee'?'':'hide';
  el('studentTab').className=t==='student'?'':'hide';
+ el('scrollBtns').style.display=t==='all'?'block':'none';
  window.scrollTo(0,0);
 }
 function drawClasses(){
@@ -167,7 +173,7 @@ function doLogin(){el('msg').innerText='Please wait...';auth.signInWithEmailAndP
 function doSignup(){el('msg').innerText='Please wait...';auth.createUserWithEmailAndPassword(el('email').value.trim(),el('pass').value).catch(function(e){el('msg').innerText=e.message})}
 auth.onAuthStateChanged(function(u){
  el('loginBox').className=u?'card hide':'card';el('app').className=u?'':'hide';
- if(!u){el('role').className='hide';return}
+ if(!u){el('role').className='hide';el('scrollBtns').style.display='none';return}
  isAdmin=(u.email===ADMIN);
  el('role').className='';el('role').innerText=isAdmin?'👑 Admin':'👀 Viewer';
  el('addStudentBtn').style.display=isAdmin?'block':'none';
