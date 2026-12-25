@@ -8,7 +8,7 @@ header{background:linear-gradient(135deg,#0b2a6b,#2563eb);color:#fff;padding:20p
 input,select,button{width:100%;padding:13px;margin:6px 0;border:1px solid #dbe3ff;border-radius:14px;box-sizing:border-box;font-size:15px}
 button{background:linear-gradient(135deg,#123c8c,#2563eb);color:#fff;border:0;font-weight:bold}
 .green{background:linear-gradient(135deg,#0f7a3d,#22c55e)}.red{background:linear-gradient(135deg,#b91c1c,#ef4444)}.gray{background:linear-gradient(135deg,#475569,#94a3b8)}
-.orange{background:linear-gradient(135deg,#d97706,#f59e0b)}
+.orange{background:linear-gradient(135deg,#d97706,#f59e0b)}.purple{background:linear-gradient(135deg,#7c3aed,#a855f7)}
 .student{border:1px solid #e5eaff;border-radius:14px;padding:12px;margin:10px 0;background:#f8faff}
 .hide{display:none}#msg{color:red;font-weight:bold}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 12px}
@@ -17,9 +17,7 @@ button{background:linear-gradient(135deg,#123c8c,#2563eb);color:#fff;border:0;fo
 .c3{background:linear-gradient(135deg,#0f7a3d,#22c55e)}.c4{background:linear-gradient(135deg,#d97706,#f59e0b)}
 .icon{font-size:36px}.label{font-size:13px;margin-top:6px}.amount{font-size:22px;font-weight:bold;margin-top:4px}
 #role{display:inline-block;background:#ffffff33;padding:4px 14px;border-radius:20px;font-size:13px;margin-top:8px}
-.tabs{display:flex;gap:10px;margin:12px}
-.tabBtn{flex:1;background:#fff;color:#123c8c;border:2px solid #dbe3ff;font-size:16px}
-.tabBtn.active{background:linear-gradient(135deg,#123c8c,#2563eb);color:#fff}
+.menuBtn{padding:20px;font-size:18px;border-radius:18px;margin:8px 0}
 .classGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .classBtn{background:#f1f5ff;color:#123c8c;border:2px solid #dbe3ff;border-radius:16px;padding:12px 2px;margin:0;font-size:13px}
 .classBtn .ci{display:block;font-size:24px;margin-bottom:5px}
@@ -34,7 +32,7 @@ h3{margin:4px 0 12px}
 #printBox{display:none}
 @media print{
  body{background:#fff}
- header,.grid,.tabs,.scrollBtns,#loginBox,#feeTab,#adminBox,#classCard,#logoutCard,button{display:none!important}
+ header,.scrollBtns,#loginBox,#homeTab,#feeTab,#studentTab,#classCard,#logoutCard,button{display:none!important}
  .card{box-shadow:none;margin:0;padding:8px;border-radius:0}
  .student{break-inside:avoid;background:#fff;border:1px solid #999}
  body.singlePrint #studentsCard{display:none!important}
@@ -53,19 +51,24 @@ h3{margin:4px 0 12px}
 </div>
 
 <div id="app" class="hide">
+
+<div id="homeTab">
 <div class="grid">
 <div class="iconCard c1"><div class="icon">👨‍🎓</div><div class="label">Total Students</div><div class="amount" id="tStudents">0</div></div>
 <div class="iconCard c2"><div class="icon">💰</div><div class="label">Total Fee</div><div class="amount" id="tFee">0</div></div>
 <div class="iconCard c3"><div class="icon">✅</div><div class="label">Paid Fee</div><div class="amount" id="tPaid">0</div></div>
 <div class="iconCard c4"><div class="icon">⏳</div><div class="label">Balance Fee</div><div class="amount" id="tBal">0</div></div>
 </div>
-
-<div class="tabs">
-<button class="tabBtn active" id="tabAll" onclick="showTab('all')">🏫 All Classes</button>
-<button class="tabBtn" id="tabFee" onclick="showTab('fee')">➕ Add Fee</button>
+<div class="card">
+<button class="menuBtn" onclick="showTab('all')">🏫 All Classes</button>
+<button class="menuBtn green" onclick="showTab('fee')">➕ Add Fee</button>
+<button class="menuBtn purple" id="addStudentBtn" onclick="showTab('student')">👨‍🎓 Add Student</button>
+<button class="menuBtn red" onclick="auth.signOut()">🚪 Logout</button>
+</div>
 </div>
 
-<div id="allTab">
+<div id="allTab" class="hide">
+<div class="card"><button class="gray" onclick="showTab('home')">⬅️ Back to Dashboard</button></div>
 <div class="card" id="classCard"><h3>🏫 All Classes</h3>
 <div class="classGrid" id="classGrid"></div>
 <input id="search" placeholder="🔍 Search student name" oninput="render()">
@@ -76,18 +79,10 @@ h3{margin:4px 0 12px}
 <button class="orange" onclick="printList()">🖨️ Print / Save PDF</button>
 <div id="list"></div>
 </div>
-<div class="card hide" id="adminBox"><h3>➕ Add / Edit Student</h3>
-<input id="sName" placeholder="Student Name">
-<select id="sClass"></select>
-<input id="sFee" type="number" placeholder="Total Fee">
-<input id="sPaid" type="number" placeholder="Paid Fee">
-<input id="sPhone" placeholder="Parent Phone">
-<button class="green" onclick="saveStudent()">💾 Save Student</button>
-<button class="gray" onclick="seedDummy()">Add Dummy Students</button>
-</div>
 </div>
 
 <div id="feeTab" class="hide">
+<div class="card"><button class="gray" onclick="showTab('home')">⬅️ Back to Dashboard</button></div>
 <div class="card"><h3>➕ Add Fee</h3>
 <p><b>1. Select Class</b></p>
 <select id="feeClass" onchange="fillFeeStudents()"></select>
@@ -106,7 +101,19 @@ h3{margin:4px 0 12px}
 </div>
 </div>
 
-<div class="card" id="logoutCard"><button class="red" onclick="auth.signOut()">🚪 Logout</button></div>
+<div id="studentTab" class="hide">
+<div class="card"><button class="gray" onclick="showTab('home')">⬅️ Back to Dashboard</button></div>
+<div class="card"><h3>👨‍🎓 Add / Edit Student</h3>
+<input id="sName" placeholder="Student Name">
+<select id="sClass"></select>
+<input id="sFee" type="number" placeholder="Total Fee">
+<input id="sPaid" type="number" placeholder="Paid Fee">
+<input id="sPhone" placeholder="Parent Phone">
+<button class="green" onclick="saveStudent()">💾 Save Student</button>
+<button class="gray" onclick="seedDummy()">Add Dummy Students</button>
+</div>
+</div>
+
 </div>
 
 <div class="scrollBtns">
@@ -130,10 +137,10 @@ var sc='';for(var i=0;i<CLASSES.length;i++){sc+='<option>'+CLASSES[i]+'</option>
 el('sClass').innerHTML=sc;el('feeClass').innerHTML='<option value="">Select Class</option>'+sc;
 el('payDate').value=new Date().toISOString().slice(0,10);
 function showTab(t){
+ el('homeTab').className=t==='home'?'':'hide';
  el('allTab').className=t==='all'?'':'hide';
  el('feeTab').className=t==='fee'?'':'hide';
- el('tabAll').className='tabBtn'+(t==='all'?' active':'');
- el('tabFee').className='tabBtn'+(t==='fee'?' active':'');
+ el('studentTab').className=t==='student'?'':'hide';
  window.scrollTo(0,0);
 }
 function drawClasses(){
@@ -153,8 +160,7 @@ function printList(){document.body.className='';window.print()}
 function printStudent(id){
  var s=findStudent(id);if(!s)return;
  el('printBox').innerHTML='<h2 style="text-align:center">🎓 KVM Fee Management</h2><div class="student"><b>👨‍🎓 '+s.name+'</b> ('+s.className+')<br>💰 Total Fee: ₹'+s.totalFee+'<br>✅ Paid: ₹'+s.paid+'<br><b>⏳ Balance: ₹'+(s.totalFee-s.paid)+'</b><br>📞 Phone: '+(s.phone||'-')+historyHtml(s.id)+'</div>';
- document.body.className='singlePrint';
- window.print();
+ document.body.className='singlePrint';window.print();
  setTimeout(function(){document.body.className=''},500);
 }
 function doLogin(){el('msg').innerText='Please wait...';auth.signInWithEmailAndPassword(el('email').value.trim(),el('pass').value).catch(function(e){el('msg').innerText=e.message})}
@@ -164,7 +170,8 @@ auth.onAuthStateChanged(function(u){
  if(!u){el('role').className='hide';return}
  isAdmin=(u.email===ADMIN);
  el('role').className='';el('role').innerText=isAdmin?'👑 Admin':'👀 Viewer';
- el('adminBox').className=isAdmin?'card':'card hide';
+ el('addStudentBtn').style.display=isAdmin?'block':'none';
+ showTab('home');
  db.collection('students').onSnapshot(function(s){students=[];s.forEach(function(d){var x=d.data();x.id=d.id;students.push(x)});render();fillFeeStudents()},function(e){alert(e.message)});
  db.collection('payments').onSnapshot(function(s){payments=[];s.forEach(function(d){var x=d.data();x.id=d.id;payments.push(x)});render()},function(e){});
 });
@@ -208,22 +215,20 @@ function showFeeDetails(){
 }
 function savePayment(){
  if(!isAdmin){alert('Only Admin can add fee');return}
- var s=findStudent(el('feeStudent').value);
- var amt=Number(el('payAmount').value)||0;
+ var s=findStudent(el('feeStudent').value);var amt=Number(el('payAmount').value)||0;
  if(!s){alert('Select class and student');return}
  if(amt<=0){alert('Enter amount');return}
  var data={studentId:s.id,studentName:s.name,className:s.className,amount:amt,mode:payMode,date:el('payDate').value};
- db.collection('payments').add(data).then(function(){
-  return db.collection('students').doc(s.id).update({paid:Number(s.paid)+amt});
- }).then(function(){el('payAmount').value='';alert('Payment saved successfully');showFeeDetails()}).catch(function(e){alert(e.message)});
+ db.collection('payments').add(data).then(function(){return db.collection('students').doc(s.id).update({paid:Number(s.paid)+amt})})
+ .then(function(){el('payAmount').value='';alert('Payment saved successfully');showFeeDetails()}).catch(function(e){alert(e.message)});
 }
 function saveStudent(){
  var data={name:el('sName').value,className:el('sClass').value,totalFee:Number(el('sFee').value)||0,paid:Number(el('sPaid').value)||0,phone:el('sPhone').value};
  if(!data.name){alert('Enter student name');return}
  var p=editId?db.collection('students').doc(editId).update(data):db.collection('students').add(data);
- p.then(function(){editId=null;el('sName').value='';el('sFee').value='';el('sPaid').value='';el('sPhone').value='';alert('Saved successfully')}).catch(function(e){alert(e.message)});
+ p.then(function(){editId=null;el('sName').value='';el('sFee').value='';el('sPaid').value='';el('sPhone').value='';alert('Saved successfully');showTab('home')}).catch(function(e){alert(e.message)});
 }
-function editStudent(id){for(var i=0;i<students.length;i++){if(students[i].id===id){var s=students[i];editId=id;el('sName').value=s.name;el('sClass').value=s.className;el('sFee').value=s.totalFee;el('sPaid').value=s.paid;el('sPhone').value=s.phone||'';showTab('all');el('adminBox').scrollIntoView()}}}
+function editStudent(id){for(var i=0;i<students.length;i++){if(students[i].id===id){var s=students[i];editId=id;el('sName').value=s.name;el('sClass').value=s.className;el('sFee').value=s.totalFee;el('sPaid').value=s.paid;el('sPhone').value=s.phone||'';showTab('student')}}}
 function delStudent(id){if(confirm('Delete this student?'))db.collection('students').doc(id).delete()}
 function seedDummy(){
  if(students.length){alert('Students already exist');return}
@@ -232,6 +237,6 @@ function seedDummy(){
   chain=chain.then(function(){return db.collection('students').add({name:'Dummy Student '+(i*2+1),className:c,totalFee:fee,paid:fee/2,phone:'9999999999'})});
   chain=chain.then(function(){return db.collection('students').add({name:'Dummy Student '+(i*2+2),className:c,totalFee:fee,paid:0,phone:'8888888888'})});
  });
- chain.then(function(){alert('Dummy students added')}).catch(function(e){alert(e.message)});
+ chain.then(function(){alert('Dummy students added');showTab('home')}).catch(function(e){alert(e.message)});
 }
 </script></body></html>
