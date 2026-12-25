@@ -10,41 +10,22 @@ button{background:#123c8c;color:#fff;border:0;font-weight:bold}.green{background
 b.big{font-size:20px}.hide{display:none}
 </style></head><body>
 <header><b class="big">KVM Fee Management</b><div id="user"></div></header>
-
-<div class="card" id="loginBox">
-<h3>Login</h3>
-<input id="email" placeholder="Email">
-<input id="pass" type="password" placeholder="Password">
+<div class="card" id="loginBox"><h3>Login</h3>
+<input id="email" placeholder="Email"><input id="pass" type="password" placeholder="Password">
 <button onclick="login()">Login</button>
-<button class="gray" onclick="signup()">New Account Create Cheyyi</button>
-</div>
-
+<button class="gray" onclick="signup()">Create New Account</button></div>
 <div id="app" class="hide">
-<div class="card"><div class="row">
-<div>Total Fee<br><b id="tFee">0</b></div>
-<div>Paid<br><b id="tPaid">0</b></div>
-<div>Balance<br><b id="tBal">0</b></div></div></div>
-
-<div class="card">
-<select id="filterClass" onchange="render()"></select>
-<input id="search" placeholder="Student peru search cheyyi" oninput="render()">
-</div>
-
-<div class="card hide" id="adminBox">
-<h3>Student Add / Edit</h3>
-<input id="sName" placeholder="Student Name">
-<select id="sClass"></select>
-<input id="sFee" type="number" placeholder="Total Fee">
-<input id="sPaid" type="number" placeholder="Paid Fee">
+<div class="card"><div class="row"><div>Total Fee<br><b id="tFee">0</b></div><div>Paid<br><b id="tPaid">0</b></div><div>Balance<br><b id="tBal">0</b></div></div></div>
+<div class="card"><select id="filterClass" onchange="render()"></select>
+<input id="search" placeholder="Search student name" oninput="render()"></div>
+<div class="card hide" id="adminBox"><h3>Add / Edit Student</h3>
+<input id="sName" placeholder="Student Name"><select id="sClass"></select>
+<input id="sFee" type="number" placeholder="Total Fee"><input id="sPaid" type="number" placeholder="Paid Fee">
 <input id="sPhone" placeholder="Parent Phone">
 <button class="green" onclick="saveStudent()">Save Student</button>
-<button class="gray" onclick="seedDummy()">Dummy Students Add Cheyyi</button>
-</div>
-
+<button class="gray" onclick="seedDummy()">Add Dummy Students</button></div>
 <div class="card"><h3>Students</h3><div id="list"></div></div>
-<div class="card"><button class="red" onclick="auth.signOut()">Logout</button></div>
-</div>
-
+<div class="card"><button class="red" onclick="auth.signOut()">Logout</button></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -57,45 +38,39 @@ const CLASSES=["Nursery","LKG","UKG","1st","2nd","3rd","4th","5th","6th","7th","
 let students=[],editId=null,isAdmin=false;
 filterClass.innerHTML='<option value="">All Classes</option>'+CLASSES.map(c=>`<option>${c}</option>`).join('');
 sClass.innerHTML=CLASSES.map(c=>`<option>${c}</option>`).join('');
-
 function login(){auth.signInWithEmailAndPassword(email.value,pass.value).catch(e=>alert(e.message))}
 function signup(){auth.createUserWithEmailAndPassword(email.value,pass.value).catch(e=>alert(e.message))}
-
 auth.onAuthStateChanged(u=>{
  loginBox.classList.toggle('hide',!!u);app.classList.toggle('hide',!u);
  if(!u)return;
  isAdmin=u.email===ADMIN;user.innerText=u.email+(isAdmin?' (Admin)':' (Viewer)');
  adminBox.classList.toggle('hide',!isAdmin);
- db.collection('students').onSnapshot(s=>{students=s.docs.map(d=>({id:d.id,...d.data()}));render()});
+ db.collection('students').onSnapshot(s=>{students=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>alert(e.message));
 });
-
 function render(){
  let q=search.value.toLowerCase(),fc=filterClass.value;
  let data=students.filter(s=>(!fc||s.className===fc)&&s.name.toLowerCase().includes(q));
  tFee.innerText=students.reduce((a,s)=>a+ +s.totalFee,0);
  tPaid.innerText=students.reduce((a,s)=>a+ +s.paid,0);
  tBal.innerText=tFee.innerText-tPaid.innerText;
- list.innerHTML=data.map(s=>`<div class="student"><b>${s.name}</b> (${s.className})<br>
- Fee: ${s.totalFee} | Paid: ${s.paid} | <b>Balance: ${s.totalFee-s.paid}</b><br>Phone: ${s.phone||'-'}
- ${isAdmin?`<div class="row"><button onclick="editStudent('${s.id}')">Edit</button>
- <button class="red" onclick="delStudent('${s.id}')">Delete</button></div>`:''}</div>`).join('')||'Students leru';
+ list.innerHTML=data.map(s=>`<div class="student"><b>${s.name}</b> (${s.className})<br>Fee: ${s.totalFee} | Paid: ${s.paid} | <b>Balance: ${s.totalFee-s.paid}</b><br>Phone: ${s.phone||'-'}${isAdmin?`<div class="row"><button onclick="editStudent('${s.id}')">Edit</button><button class="red" onclick="delStudent('${s.id}')">Delete</button></div>`:''}</div>`).join('')||'No students found';
 }
 async function saveStudent(){
  let data={name:sName.value,className:sClass.value,totalFee:+sFee.value||0,paid:+sPaid.value||0,phone:sPhone.value};
- if(!data.name)return alert('Peru pettu');
- if(editId)await db.collection('students').doc(editId).update(data);
- else await db.collection('students').add(data);
- editId=null;sName.value=sFee.value=sPaid.value=sPhone.value='';alert('Save ayindi');
+ if(!data.name)return alert('Enter student name');
+ try{
+  if(editId)await db.collection('students').doc(editId).update(data);
+  else await db.collection('students').add(data);
+  editId=null;sName.value=sFee.value=sPaid.value=sPhone.value='';alert('Saved successfully');
+ }catch(e){alert(e.message)}
 }
 function editStudent(id){let s=students.find(x=>x.id===id);editId=id;sName.value=s.name;sClass.value=s.className;sFee.value=s.totalFee;sPaid.value=s.paid;sPhone.value=s.phone||'';scrollTo(0,0)}
-function delStudent(id){if(confirm('Delete cheyyala?'))db.collection('students').doc(id).delete()}
+function delStudent(id){if(confirm('Delete this student?'))db.collection('students').doc(id).delete()}
 async function seedDummy(){
- if(students.length)return alert('Students already unnaru');
- for(let i=0;i<CLASSES.length;i++){
-  let fee=10000+i*1000;
+ if(students.length)return alert('Students already exist');
+ for(let i=0;i<CLASSES.length;i++){let fee=10000+i*1000;
   await db.collection('students').add({name:'Dummy Student '+(i*2+1),className:CLASSES[i],totalFee:fee,paid:fee/2,phone:'9999999999'});
-  await db.collection('students').add({name:'Dummy Student '+(i*2+2),className:CLASSES[i],totalFee:fee,paid:0,phone:'8888888888'});
- }
- alert('Dummy students add ayyaru');
+  await db.collection('students').add({name:'Dummy Student '+(i*2+2),className:CLASSES[i],totalFee:fee,paid:0,phone:'8888888888'});}
+ alert('Dummy students added');
 }
 </script></body></html>
