@@ -2,14 +2,18 @@
 <html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KVM Fee Management</title>
 <style>
-body{font-family:Arial;margin:0;background:#f4f6fb}header{background:#123c8c;color:#fff;padding:16px}
+body{font-family:Arial;margin:0;background:#f4f6fb}header{background:#123c8c;color:#fff;padding:16px;text-align:center}
 .card{background:#fff;margin:12px;padding:14px;border-radius:12px}
 input,select,button{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
 button{background:#123c8c;color:#fff;border:0;font-weight:bold}.green{background:#159947}.red{background:#d93025}.gray{background:#666}
-.row{display:flex;gap:8px}.row div{flex:1}.student{border-bottom:1px solid #eee;padding:10px 0}
+.student{border-bottom:1px solid #eee;padding:10px 0}
 .hide{display:none}#msg{color:red;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px}
+.iconCard{background:#fff;border-radius:16px;padding:16px;text-align:center;box-shadow:0 2px 8px #ddd}
+.icon{font-size:34px}.label{color:#666;font-size:13px;margin-top:6px}.amount{font-size:20px;font-weight:bold;margin-top:4px}
+#role{font-size:13px;margin-top:4px;opacity:.9}
 </style></head><body>
-<header><b style="font-size:20px">KVM Fee Management</b><div id="user"></div></header>
+<header><b style="font-size:20px">KVM Fee Management</b><div id="role"></div></header>
 
 <div class="card" id="loginBox"><h3>Login</h3>
 <input id="email" placeholder="Email">
@@ -21,11 +25,12 @@ button{background:#123c8c;color:#fff;border:0;font-weight:bold}.green{background
 </div>
 
 <div id="app" class="hide">
-<div class="card"><div class="row">
-<div>Total Fee<br><b id="tFee">0</b></div>
-<div>Paid<br><b id="tPaid">0</b></div>
-<div>Balance<br><b id="tBal">0</b></div>
-</div></div>
+<div class="grid">
+<div class="iconCard"><div class="icon">👨‍🎓</div><div class="label">Total Students</div><div class="amount" id="tStudents">0</div></div>
+<div class="iconCard"><div class="icon">💰</div><div class="label">Total Fee</div><div class="amount" id="tFee">0</div></div>
+<div class="iconCard"><div class="icon">✅</div><div class="label">Paid Fee</div><div class="amount" id="tPaid">0</div></div>
+<div class="iconCard"><div class="icon">⏳</div><div class="label">Balance Fee</div><div class="amount" id="tBal">0</div></div>
+</div>
 
 <div class="card">
 <select id="filterClass" onchange="render()"></select>
@@ -75,9 +80,9 @@ function doSignup(){
 auth.onAuthStateChanged(function(u){
  el('loginBox').className=u?'card hide':'card';
  el('app').className=u?'':'hide';
- if(!u)return;
+ if(!u){el('role').innerText='';return}
  isAdmin=(u.email===ADMIN);
- el('user').innerText=u.email+(isAdmin?' (Admin)':' (Viewer)');
+ el('role').innerText=isAdmin?'Admin':'Viewer';
  el('adminBox').className=isAdmin?'card':'card hide';
  db.collection('students').onSnapshot(function(s){
   students=[];s.forEach(function(d){var x=d.data();x.id=d.id;students.push(x)});render();
@@ -87,6 +92,7 @@ function render(){
  var q=el('search').value.toLowerCase();var f=el('filterClass').value;
  var tf=0,tp=0,html='';
  for(var i=0;i<students.length;i++){tf+=Number(students[i].totalFee);tp+=Number(students[i].paid)}
+ el('tStudents').innerText=students.length;
  el('tFee').innerText=tf;el('tPaid').innerText=tp;el('tBal').innerText=tf-tp;
  for(var i=0;i<students.length;i++){
   var s=students[i];
