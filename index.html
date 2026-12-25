@@ -53,4 +53,39 @@ $('signupBtn').onclick=async()=>{
  try{await auth.createUserWithEmailAndPassword($('email').value.trim(),$('pass').value)}
  catch(e){$('msg').innerText=e.message}
 };
-$('logoutBtn').onclick=()=>auth.signOut
+$('logoutBtn').onclick=()=>auth.signOut();
+$('filterClass').onchange=render;$('search').oninput=render;
+auth.onAuthStateChanged(u=>{
+ $('loginBox').classList.toggle('hide',!!u);$('app').classList.toggle('hide',!u);
+ if(!u)return;
+ isAdmin=u.email===ADMIN;$('user').innerText=u.email+(isAdmin?' (Admin)':' (Viewer)');
+ $('adminBox').classList.toggle('hide',!isAdmin);
+ db.collection('students').onSnapshot(s=>{students=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>alert(e.message));
+});
+function render(){
+ let q=$('search').value.toLowerCase(),fc=$('filterClass').value;
+ let data=students.filter(s=>(!fc||s.className===fc)&&s.name.toLowerCase().includes(q));
+ $('tFee').innerText=students.reduce((a,s)=>a+ +s.totalFee,0);
+ $('tPaid').innerText=students.reduce((a,s)=>a+ +s.paid,0);
+ $('tBal').innerText=$('tFee').innerText-$('tPaid').innerText;
+ $('list').innerHTML=data.map(s=>`<div class="student"><b>${s.name}</b> (${s.className})<br>Fee: ${s.totalFee} | Paid: ${s.paid} | <b>Balance: ${s.totalFee-s.paid}</b><br>Phone: ${s.phone||'-'}${isAdmin?`<div class="row"><button onclick="editStudent('${s.id}')">Edit</button><button class="red" onclick="delStudent('${s.id}')">Delete</button></div>`:''}</div>`).join('')||'No students found';
+}
+$('saveBtn').onclick=async()=>{
+ let data={name:$('sName').value,className:$('sClass').value,totalFee:+$('sFee').value||0,paid:+$('sPaid').value||0,phone:$('sPhone').value};
+ if(!data.name)return alert('Enter student name');
+ try{
+  if(editId)await db.collection('students').doc(editId).update(data);
+  else await db.collection('students').add(data);
+  editId=null;$('sName').value=$('sFee').value=$('sPaid').value=$('sPhone').value='';alert('Saved successfully');
+ }catch(e){alert(e.message)}
+};
+window.editStudent=id=>{let s=students.find(x=>x.id===id);editId=id;$('sName').value=s.name;$('sClass').value=s.className;$('sFee').value=s.totalFee;$('sPaid').value=s.paid;$('sPhone').value=s.phone||'';scrollTo(0,0)};
+window.delStudent=id=>{if(confirm('Delete this student?'))db.collection('students').doc(id).delete()};
+$('dummyBtn').onclick=async()=>{
+ if(students.length)return alert('Students already exist');
+ for(let i=0;i<CLASSES.length;i++){let fee=10000+i*1000;
+  await db.collection('students').add({name:'Dummy Student '+(i*2+1),className:CLASSES[i],totalFee:fee,paid:fee/2,phone:'9999999999'});
+  await db.collection('students').add({name:'Dummy Student '+(i*2+2),className:CLASSES[i],totalFee:fee,paid:0,phone:'8888888888'});}
+ alert('Dummy students added');
+};
+</script></body></html>
